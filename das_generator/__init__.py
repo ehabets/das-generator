@@ -85,9 +85,12 @@ def generate(
     dim : int, optional
         Room dimension (:code:`2` or :code:`3`), default is :code:`3`.
     orientation : array_like, optional
-        1D array direction in which the microphones are pointed, specified
-        using azimuth and elevation angles (in radians), default is
-        :code:`[0, 0]`.
+        Microphone orientation as azimuth and elevation angles in radians.
+        Can be specified as:
+        - Scalar: single azimuth (elevation defaults to 0), applied to all receivers
+        - 1D array ``[azimuth, elevation]``: single orientation pair, applied to all receivers
+        - 2D array ``(n_receivers, 2)``: individual ``[azimuth, elevation]`` per receiver
+        Defaults to ``[0, 0]`` (forward-facing) for all receivers.
     hp_filter : boolean, optional
         Enable high-pass filter, the high-pass filter is enabled by default.
 
@@ -160,20 +163,39 @@ def generate(
             "Error: mtypes must be either a mic_type instance or an array of mic_type instances"
         )
 
-    # Make sure orientation is a 2-element array, even if passed a single value
+    # Normalize orientation to shape (nMicrophones, 2)
     if orientation is None:
-        orientation = np.zeros(2, dtype=np.double)
+        orientation = np.zeros((nMicrophones, 2), dtype=np.double)
     else:
-        orientation = np.asarray(orientation, dtype=np.double).flatten()
-        if len(orientation) == 1:
-            orientation = np.append(orientation, 0.0)
-        elif len(orientation) == 0:
-            orientation = np.zeros(2, dtype=np.double)
-    assert orientation.shape == (2,)
+        orientation = np.atleast_2d(np.asarray(orientation, dtype=np.double))
+        
+        # If 1D input, interpret as [azimuth, elevation] or just [azimuth]
+        if orientation.shape[0] == 1 and orientation.shape[1] > 2:
+            orientation = orientation.T  # Transpose if given as row vector with many values
+        
+        # Handle [azimuth] -> [azimuth, 0]
+        if orientation.shape[1] == 1:
+            orientation = np.column_stack([orientation, np.zeros(orientation.shape[0])])
+        elif orientation.shape[1] != 2:
+            raise ValueError(
+                f"Error: orientation must have 1 or 2 columns, got {orientation.shape[1]}"
+            )
+        
+        # Broadcast single orientation to all receivers
+        if orientation.shape[0] == 1 and nMicrophones > 1:
+            orientation = np.repeat(orientation, nMicrophones, axis=0)
+        elif orientation.shape[0] != nMicrophones:
+            raise ValueError(
+                f"Error: orientation has {orientation.shape[0]} rows but there are {nMicrophones} receivers"
+            )
+    
+    orientation_flat = np.ascontiguousarray(orientation.ravel(), dtype=np.double)
 
-    assert order >= -1
+    if order < -1:
+        raise ValueError(f"Error: order must be >= -1, got {order}")
 
-    assert dim in (2, 3)
+    if dim not in (2, 3):
+        raise ValueError(f"Error: dim must be 2 or 3, got {dim}")
 
     # Volume of room
     V = np.prod(L)
@@ -232,7 +254,9 @@ def generate(
     p_beta = _bindings.ffi.cast("double*", _bindings.ffi.from_buffer(beta))
     mtypes_bytes = b"".join(e.value for e in mtypes)
     p_mtypes = _bindings.ffi.cast("char*", _bindings.ffi.from_buffer(mtypes_bytes))
-    p_orientation = _bindings.ffi.cast("double*", _bindings.ffi.from_buffer(orientation))
+    p_orientation = _bindings.ffi.cast(
+        "double*", _bindings.ffi.from_buffer(orientation_flat)
+    )
 
     # Add a try-except block around the FFI call
     try:

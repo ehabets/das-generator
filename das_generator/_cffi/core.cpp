@@ -210,8 +210,8 @@ void computeSignal(double* receiver_signals, double* source_signal, long nSource
     
     // Process each receiver seperately
     for (int mic_idx = 0; mic_idx < nMicrophones; mic_idx++) {
-        angle[0] = microphone_angles[mic_idx];
-        angle[1] = microphone_angles[mic_idx + nMicrophones];
+        angle[0] = microphone_angles[2 * mic_idx];
+        angle[1] = microphone_angles[2 * mic_idx + 1];
         
         // Clear response matrix
         for (long counter = 0; counter < nRIR*nRIR; counter++)

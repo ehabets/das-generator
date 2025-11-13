@@ -233,3 +233,65 @@ def test_beta_shape(r, s, beta):
             L=[5, 4, 6],
             beta=beta,
         )
+
+
+def test_orientation_per_receiver():
+    length_source_signal = 4096
+    source_signal = np.random.randn(length_source_signal)
+    receiver_positions = np.array([[2.0, 1.5, 2.0], [1.0, 1.5, 2.0]])
+    orientation = np.array([[0.0, 0.0], [np.pi / 4, np.pi / 8]])
+
+    receiver_signals = das_generator.generate(
+        source_signal,
+        340,
+        16000,
+        receiver_positions,
+        [2.0, 3.5, 2.0],
+        [5.0, 4.0, 6.0],
+        reverberation_time=0.4,
+        nRIR=1024,
+        orientation=orientation,
+    )
+
+    assert receiver_signals.shape == (length_source_signal, 2)
+
+
+def test_orientation_single_pair_broadcast():
+    length_source_signal = 2048
+    source_signal = np.random.randn(length_source_signal)
+    receiver_positions = np.array([[2.0, 1.5, 2.0], [1.0, 1.5, 2.0]])
+    orientation = np.array([[np.pi / 3, 0.0]])
+
+    receiver_signals = das_generator.generate(
+        source_signal,
+        343.0,
+        16000,
+        receiver_positions,
+        [2.0, 3.5, 2.0],
+        [5.0, 4.0, 6.0],
+        reverberation_time=0.3,
+        nRIR=512,
+        orientation=orientation,
+    )
+
+    assert receiver_signals.shape == (length_source_signal, 2)
+
+
+def test_orientation_mismatch_raises():
+    length_source_signal = 1024
+    source_signal = np.random.randn(length_source_signal)
+    receiver_positions = np.array([[2.0, 1.5, 2.0], [1.0, 1.5, 2.0]])
+    orientation = np.zeros((3, 2))
+
+    with pytest.raises(ValueError):
+        das_generator.generate(
+            source_signal,
+            340,
+            16000,
+            receiver_positions,
+            [2.0, 3.5, 2.0],
+            [5.0, 4.0, 6.0],
+            reverberation_time=0.4,
+            nRIR=256,
+            orientation=orientation,
+        )

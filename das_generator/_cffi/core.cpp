@@ -192,11 +192,11 @@ void computeSignal(double* receiver_signals, double* source_signal, long nSource
     const int    Tw = 2 * ROUND(0.004*fs);
     double*      LPI = new double[Tw+1];
     double*      hanning_window = new double[Tw+1];
-    double*      r = new double[3];
-    double*      s = new double[3];
-    double*      L = new double[3];
-    int*         n = new int[3];
-    double*      angle = new double[2];
+    double       r[3];
+    double       s[3];
+    double       L[3];
+    int          n[3];
+    double       angle[2];
 
     // Initialization
     for (int idx = 0; idx < 3; idx++)
@@ -355,4 +355,5 @@ void computeSignal(double* receiver_signals, double* source_signal, long nSource
 
     delete[] imp;
     delete[] LPI;
+    delete[] hanning_window;
 }

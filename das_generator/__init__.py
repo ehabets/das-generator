@@ -114,36 +114,49 @@ def generate(
     
     if rp_path.ndim == 1:  # Static position, nMicrophone = 1
         nMicrophones = 1
-        assert rp_path.shape == (3,)
+        if rp_path.shape != (3,):
+            raise ValueError(f"Error: rp_path must have shape (3,), got {rp_path.shape}")
         rp_path = rp_path.reshape(1, 3)
         rp_path = np.tile(rp_path[:, :, np.newaxis], (1, 1, source_signal.shape[0]))
     elif rp_path.ndim == 2:  # Static position, nMicrophone > 1
         nMicrophones = rp_path.shape[0]
-        assert rp_path.shape[1] == 3
+        if rp_path.shape[1] != 3:
+            raise ValueError(f"Error: rp_path must have 3 columns for (x, y, z), got {rp_path.shape[1]}")
         rp_path = np.tile(rp_path[:, :, np.newaxis], (1, 1, source_signal.shape[0]))
     else:
         nMicrophones = rp_path.shape[0]
-        assert rp_path.shape[1:3] == (3, source_signal.shape[0])
+        if rp_path.shape[1:3] != (3, source_signal.shape[0]):
+            raise ValueError(
+                f"Error: rp_path must have shape (n_mics, 3, n_samples), got {rp_path.shape}"
+            )
 
     if (rp_path > L[None, :, None]).any() or (rp_path < 0).any():
         raise ValueError("Error: A receiver position in rp_path lies outside the room")
 
     sp_path = np.asarray(sp_path, dtype=np.double)
     if sp_path.shape == (3,):  # Static position
-        assert sp_path.shape[0] == 3
+        if sp_path.shape[0] != 3:
+            raise ValueError(f"Error: sp_path must have 3 coordinates (x, y, z), got {sp_path.shape[0]}")
         sp_path = np.tile(sp_path[:, np.newaxis], (1, source_signal.shape[0]))
     else:
-        assert sp_path.shape[:2] == (3, source_signal.shape[0])
+        if sp_path.shape[:2] != (3, source_signal.shape[0]):
+            raise ValueError(
+                f"Error: sp_path must have shape (3,) or (3, n_samples), got {sp_path.shape}"
+            )
 
     if (sp_path > L[:, None]).any() or (sp_path < 0).any():
         raise ValueError("Error: A source position in sp_path lies outside the room")
 
     L = np.asarray(L, dtype=np.double)
-    assert L.shape == (3,)
+    if L.shape != (3,):
+        raise ValueError(f"Error: L must have shape (3,) for room dimensions, got {L.shape}")
 
     if beta is not None:
         beta = np.asarray(beta, dtype=np.double)
-        assert beta.shape == (6,) or beta.shape == (3, 2)
+        if beta.shape != (6,) and beta.shape != (3, 2):
+            raise ValueError(
+                f"Error: beta must have shape (6,) or (3, 2) for reflection coefficients, got {beta.shape}"
+            )
         beta = beta.reshape(3, 2)
 
     if mtypes is None:

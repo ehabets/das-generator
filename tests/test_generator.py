@@ -223,7 +223,7 @@ def test_outside_room(r, s):
 def test_beta_shape(r, s, beta):
     print(beta)
     source_signal = np.random.randn(16000)
-    with pytest.raises(AssertionError):
+    with pytest.raises(ValueError):
         das_generator.generate(
             source_signal,
             340,

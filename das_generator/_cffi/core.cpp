@@ -1,5 +1,5 @@
 /*
-Program     : Signal Generator using Time-Varying Room Impulse Responses
+Program     : Dynamic Acoustic Scene Generator using Time-Varying Room Impulse Responses
 
 Description : Computes the response of an acoustic source to one or more
               microphones in a reverberant room using the image source 
@@ -18,7 +18,7 @@ Author      : E.A.P. Habets (e.habets@ieee.org)
 
 MIT License
 
-Copyright (C) 2024 E.A.P. Habets
+Copyright (C) 2008-2025 E.A.P. Habets
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -143,8 +143,6 @@ double sim_microphone(double x, double y, double z, double* microphone_angle, ch
         // Subcardioid           0.75
         // Omnidirectional       1
 
-        // printf("[CORE] Microphone type: %c\n", mtype);
-
         switch(mtype)
         {
         case 'b':
@@ -225,6 +223,7 @@ void computeSignal(double* receiver_signals, double* source_signal, long nSource
             bool bSrcInvariant_1;
             bool bSrcInvariant_2;
             
+            // Display progress
             // if (sample_idx % 1024 == 0) {
             //    char buffer[50]; // Define a buffer to store the formatted string
             //    float progress = (float) (((mic_idx * nSourceSignal) + sample_idx + 1) / ((float) nMicrophones * nSourceSignal));

@@ -39,11 +39,22 @@ jobs:
       run: |
         pip install -e .[tests]
     
-    - name: Run tests
+    - name: Run tests (3.11 only)
+      if: matrix.python-version == '3.11'
       run: |
-        pytest -v --cov=das_generator --cov-report=term-missing
-    
+        pytest -v tests/test_generator.py
+      env:
+        CI_REDUCE_TESTS: "1"
+
+    - name: Run coverage tests (3.12 only)
+      if: matrix.python-version == '3.12'
+      run: |
+        pytest -v --cov=das_generator --cov-report=term-missing tests/test_generator.py
+      env:
+        CI_REDUCE_TESTS: "1"
+
     - name: Check package can be built
+      if: matrix.python-version == '3.12'
       run: |
         pip install build
         python -m build

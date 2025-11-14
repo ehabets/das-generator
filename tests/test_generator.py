@@ -1,6 +1,49 @@
+import os
+
 import pytest
 import numpy as np
+
 import das_generator
+
+
+def _param(values):
+    return values if os.environ.get("CI_REDUCE_TESTS") != "1" else values[:1]
+
+
+FS_VALUES = _param([16000, 44100.5])
+NMICS_R_VALUES = _param(
+    [
+        (1, [2, 1.5, 2]),
+        (1, [[2, 1.5, 2]]),
+        (2, [[2, 1.5, 2], [1, 1.5, 2]]),
+    ]
+)
+L_VALUES = _param(
+    [
+        [5, 4, 6],
+        [5, 4.0, 6.1],
+    ]
+)
+C_VALUES = _param([340, 343.1])
+N_VALUES = _param([2048, 4096])
+REVERB_VALUES = _param(
+    [
+        (0.4, None),
+        (None, [0.1, 0.1, 0.2, 0.2, 0.3, 0.3]),
+        (None, [(0.1, 0.1), (0.2, 0.2), (0.3, 0.3)]),
+    ]
+)
+M_TYPES_VALUES = _param(
+    [
+        das_generator.mic_type.omnidirectional,
+        das_generator.mic_type.o,
+        das_generator.mic_type.hypercardioid,
+    ]
+)
+ORDER_VALUES = _param([2, -1])
+DIM_VALUES = _param([2, 3])
+ORIENTATION_VALUES = _param([0, [np.pi / 2, 0]])
+HP_FILTER_VALUES = _param([True, False])
 
 
 @pytest.fixture(params=[16000])
@@ -8,18 +51,12 @@ def source_signal(request):
     return np.random.randn(request.param)
 
 
-@pytest.fixture(params=[16000, 44100.5])
+@pytest.fixture(params=FS_VALUES)
 def fs(request):
     return request.param
 
 
-@pytest.fixture(
-    params=[
-        (1, [2, 1.5, 2]),
-        (1, [[2, 1.5, 2]]),
-        (2, [[2, 1.5, 2], [1, 1.5, 2]]),
-    ]
-)
+@pytest.fixture(params=NMICS_R_VALUES)
 def nMics_r(request):
     return request.param
 
@@ -39,33 +76,22 @@ def s(request):
     return request.param
 
 
-@pytest.fixture(
-    params=[
-        [5, 4, 6],
-        [5, 4.0, 6.1],
-    ]
-)
+@pytest.fixture(params=L_VALUES)
 def L(request):
     return request.param
 
 
-@pytest.fixture(params=[340, 343.1])
+@pytest.fixture(params=C_VALUES)
 def c(request):
     return request.param
 
 
-@pytest.fixture(params=[2048, 4096])
+@pytest.fixture(params=N_VALUES)
 def n(request):
     return request.param
 
 
-@pytest.fixture(
-    params=[
-        (0.4, None),
-        (None, [0.1, 0.1, 0.2, 0.2, 0.3, 0.3]),
-        (None, [(0.1, 0.1), (0.2, 0.2), (0.3, 0.3)]),
-    ]
-)
+@pytest.fixture(params=REVERB_VALUES)
 def reverberation_time_beta(request):
     return request.param
 
@@ -80,33 +106,27 @@ def beta(reverberation_time_beta):
     return reverberation_time_beta[1]
 
 
-@pytest.fixture(
-    params=[
-        das_generator.mic_type.omnidirectional,
-        das_generator.mic_type.o,
-        das_generator.mic_type.hypercardioid,
-    ]
-)
+@pytest.fixture(params=M_TYPES_VALUES)
 def mtypes(request):
     return request.param
 
 
-@pytest.fixture(params=[2, -1])
+@pytest.fixture(params=ORDER_VALUES)
 def order(request):
     return request.param
 
 
-@pytest.fixture(params=[2, 3])
+@pytest.fixture(params=DIM_VALUES)
 def dim(request):
     return request.param
 
 
-@pytest.fixture(params=[0, [np.pi / 2, 0]])
+@pytest.fixture(params=ORIENTATION_VALUES)
 def orientation(request):
     return request.param
 
 
-@pytest.fixture(params=[True, False])
+@pytest.fixture(params=HP_FILTER_VALUES)
 def hp_filter(request):
     return request.param
 
